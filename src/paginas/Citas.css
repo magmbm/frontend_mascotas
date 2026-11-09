@@ -88,11 +88,16 @@
     flex-direction: column;
     align-content: center;
     padding: 0;
+    margin-top: 0px;
+    list-style: none;
+    margin-bottom: 1em;
 }
 
 .lista-motivos li {
-    margin-bottom: 0.5em;
-    margin-top: 0.5em;
+    margin-bottom: 1.5em;
+    margin-top: 1.5em;
+    margin-left: 1.5em;
+    margin-right: 1.5em;
     height: 3em;
     padding-left: 0.5em;
     padding-right: 0.5em;
@@ -101,8 +106,38 @@
 .btn-lista-motivos {
     width: 100%;
     height: 100%;
+    min-height: 5em;
     background-color: white !important;
     margin: 0px;
+    position: relative;
+    padding: 0.4em 0.75em;
+}
+
+.motivo-nombre {
+    position: absolute;
+    top: 0.4em;
+    left: 0.75em;
+    max-width: calc(100% - 1.5em);
+    font-weight: 700;
+    text-align: left;
+}
+
+
+.motivo-desc {
+    position: absolute;
+    padding-top: 0.5em;
+    top: 1em;
+    left: 0.75em;
+    max-width: calc(100% - 1.5em);
+    font-weight: 500;
+    text-align: left;
+}
+
+.motivo-precio {
+    position: absolute;
+    bottom: 0.4em;
+    right: 0.75em;
+    font-weight: 700;
 }
 
 /*Panel de seleccion de fechas*/

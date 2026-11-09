@@ -154,7 +154,7 @@ export const AgendarCitas: React.FC = () => {
 
     return (
         <div className="citas-cont">
-            {etapa === 0 ? (
+            {etapa === 0 && (
                 <>
                     <div className="citas-header">
                         <h2 className="titulo">Cuéntanos de tu mascota</h2>
@@ -200,7 +200,9 @@ export const AgendarCitas: React.FC = () => {
                                         className={`btn btn-lista-motivos shadow ${motivo === opcion ? "btn-cita-activo" : ""}`}
                                         onClick={() => setMotivo(opcion)}
                                     >
-                                        {opcion}
+                                        <span className="motivo-nombre">{opcion}</span>
+                                        <span className="motivo-desc">Lorem ipsum dolor</span>
+                                        <span className="motivo-precio">$0</span>
                                     </button>
                                 </li>
                             ))}
@@ -221,7 +223,7 @@ export const AgendarCitas: React.FC = () => {
                         </button>
                     </div>
                 </>
-            ) : (
+            )} {etapa=== 1 && (
                 <>
                     <div className="citas-header">
                         <h2 className="titulo">Elige una hora para la atención</h2>
@@ -299,6 +301,8 @@ export const AgendarCitas: React.FC = () => {
                         </button>
                     </div>
                 </>
+            )} {etapa=== 2 && (
+                <></>
             )}
         </div>
     );

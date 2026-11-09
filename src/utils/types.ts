@@ -27,3 +27,9 @@ export interface Cita {
     nombre_mascota : string;
     especie_mascota : string;
 }
+
+export interface Motivo {
+    id_motivo : number,
+    motivo : string,
+    precio_motivo : number
+}
