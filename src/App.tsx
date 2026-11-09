@@ -138,6 +138,7 @@ function App() {
   const token= auth.user?.access_token;
   const roles = (auth.user?.profile["cognito:groups"] as string[]) || [];
   const [verificandoUsuario, setVerificandoUsuario] = useState(true);
+  const [usuarioRegistrado, setUsuarioRegistrado]= useState(false);
 
   const registrarUsuario = async (email : string) => {
     try {
@@ -150,11 +151,16 @@ function App() {
             "email_usuario" : email
         }
       })
-      if (!response.ok) return false;
+      if (!response.ok) {
+        setUsuarioRegistrado(false);
+        return false;
+      }
       const data = await response.json();
-      console.log("Datos");
-      console.log(data);
-      if (!data) return false;
+      if (!data) {
+        setUsuarioRegistrado(false);
+        return false;
+      }
+      setUsuarioRegistrado(true);
       return true;
     } catch (err : any) {
       console.log(err);
@@ -203,7 +209,10 @@ function App() {
         return;
       }
 
+      //setUsuarioRegistrado(await registrarUsuario(email));
+      //console.log("Usuario registrado: " + usuarioRegistrado);
       const registrado = await registrarUsuario(email);
+      console.log("Usuario registrado: " + registrado);
 
       if (cancelado) return;
 
@@ -218,7 +227,6 @@ function App() {
       setVerificandoUsuario(false);
 
       if (!registrado) {
-        console.log("Pasamos esta barrera");
         navigate('/usuario/registrar');
       }
     };
@@ -257,10 +265,6 @@ function App() {
   }
 
   if (auth.isAuthenticated) {
-    console.log("Access Token");
-    console.log(auth.user?.profile);
-
-    console.log("Pablo");
     
     return (
       <>
@@ -272,32 +276,34 @@ function App() {
             Cerrar Sesión
           </button>
         </div>
-        <div className="navbar-mascotas">
-          <ul className="lista-navbar">
+        {usuarioRegistrado && (
+          <div className="navbar-mascotas">
+            <ul className="lista-navbar">
+              <button className='btn btn-navbar' onClick={()=> navigate('/')}>Home</button>
+              {tieneAlgunRol(['Admin', 'Vet']) && (
+                <>
+                <button className='btn btn-navbar' onClick={()=> navigate('/mascota/registrar')}>Agregar Mascota</button>
+                <button className='btn btn-navbar' onClick={()=> navigate('/mascota/crud')}>Gestor de Mascotas</button>
+                </>
+              )} 
+              {tieneAlgunRol(['Admin']) && (
+                <>
+                <button className='btn btn-navbar' onClick={()=> navigate('/usuario/crud')}>Gestor de Usuarios</button>
+                </>
+              )}
 
-            <button className='btn btn-navbar' onClick={()=> navigate('/')}>Home</button>
-            {tieneAlgunRol(['Admin', 'Vet']) && (
-              <>
-              <button className='btn btn-navbar' onClick={()=> navigate('/mascota/registrar')}>Agregar Mascota</button>
-              <button className='btn btn-navbar' onClick={()=> navigate('/mascota/crud')}>Gestor de Mascotas</button>
-              </>
-            )} 
-            {tieneAlgunRol(['Admin']) && (
-              <>
-              <button className='btn btn-navbar' onClick={()=> navigate('/usuario/crud')}>Gestor de Usuarios</button>
-              </>
-            )}
+              {tieneAlgunRol(['Admin', 'Vet']) && (
+                <>
+                <button className='btn btn-navbar' onClick={()=> navigate('/cita/crud')}>Próximas Citas</button>
+                </>
+              )}
+              {tieneAlgunRol(['Admin', 'Owner']) && (
+              <button className='btn btn-navbar' onClick={()=> navigate('/cita/agendar')}>Agendar Cita</button>
+              )}
+            </ul>
+          </div>
 
-            {tieneAlgunRol(['Admin', 'Vet']) && (
-              <>
-              <button className='btn btn-navbar' onClick={()=> navigate('/cita/crud')}>Próximas Citas</button>
-              </>
-            )}
-            {tieneAlgunRol(['Admin', 'Owner']) && (
-            <button className='btn btn-navbar' onClick={()=> navigate('/cita/agendar')}>Agendar Cita</button>
-            )}
-          </ul>
-        </div>
+        )}
         <div className="ticks"></div>
         <div className='tarjetaCont'>
           </div>

@@ -33,20 +33,18 @@
 
 .btn-mascotas-cont {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-evenly;
     align-items: center;
-    gap: 0.75em;
     text-align: center;
 }
 
 .btn-mascotas {
     background-color: white !important;
-    flex: 1 1 8em;
-    padding-left:  1.5em !important;
-    padding-right: 1.5em !important;
-    padding-bottom: 1em !important;
-    padding-top:    1em !important;
+    padding-left:  5em !important;
+    padding-right: 5em !important;
+    width: 24em;
+    padding-bottom: 1.3em !important;
+    padding-top:    1.3em !important;
     margin-bottom:  0.5em;
     margin-top:  0.5em;
 }
@@ -115,6 +113,7 @@
     background-color: lightgray;
     border-radius: 10px;
     margin-top: 1em;
+    list-style: none;
 }
 .lista-fechas-cont li {
     margin-bottom: 0.5em;
@@ -142,12 +141,19 @@
 
 }
 
+.btn-semanas-cont {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    text-align: center;
+    width: auto;
+}
+
 .btn-fechas-semanas {
     background-color: white !important;
-    flex: 1 1 10em;
     border-radius: 24px !important;
-    padding-left: 1em !important;
-    padding-right: 1em !important;
+    padding-left:  3.5em !important;
+    padding-right: 3.5em !important;
     padding-bottom: 0.8em !important;
     padding-top:    0.8em !important;
     margin-bottom:  0.5em;
