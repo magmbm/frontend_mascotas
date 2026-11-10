@@ -47,6 +47,7 @@ export const AgendarCitas: React.FC = () => {
     const [hora, setHora] = useState("09:00");
     const [enviando, setEnviando] = useState(false);
     const [resultado, setResultado] = useState<ResultadoEnvio>(null);
+    const [precio, setPrecio]= useState(0);
 
     const email = (auth.user?.profile.email as string) ?? "";
     const diasSemana = obtenerDiasSemana(semana);
