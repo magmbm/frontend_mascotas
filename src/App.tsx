@@ -3,16 +3,16 @@ import perro_bienvenida  from './assets/perro.png';
 import './App.css'
 import { useAuth } from "react-oidc-context";
 import {  useNavigate, Route, Routes } from 'react-router';
-import { CarnetMascota } from './paginas/CarnetMascota';
-import { AgendarCitas } from './paginas/Citas';
-import { RegistroMascota } from './paginas/RegistroMascota';
-import { GestorMascotas } from './paginas/GestorMascotas';
-import { GestorUsuarios } from './paginas/GestorUsuarios';
-import { RegistroUsuario } from './paginas/RegistroUsuario';
+import { CarnetMascota } from './paginas/mascotas/CarnetMascota';
+import { AgendarCitas } from './paginas/citas/Citas';
+import { RegistroMascota } from './paginas/mascotas/RegistroMascota';
+import { GestorMascotas } from './paginas/mascotas/GestorMascotas';
+import { GestorUsuarios } from './paginas/usuarios/GestorUsuarios';
+import { RegistroUsuario } from './paginas/usuarios/RegistroUsuario';
 import { API_URL } from './config/Api';
 import { resolverIdUsuario } from './utils/usuarioStorage';
 import type { Mascota } from './utils/types';
-import { GestorCitas } from './paginas/GestorCitas';
+import { GestorCitas } from './paginas/citas/GestorCitas';
 
 interface TarjetaProps {
   imagen?: string;
@@ -139,6 +139,7 @@ function App() {
   const roles = (auth.user?.profile["cognito:groups"] as string[]) || [];
   const [verificandoUsuario, setVerificandoUsuario] = useState(true);
 
+
   const registrarUsuario = async (email : string) => {
     try {
       if (email== "" || email== undefined) return false;
@@ -157,7 +158,7 @@ function App() {
       if (!data) return false;
       return true;
     } catch (err : any) {
-      console.log(err);
+        console.log("Error al comprobar si el usuario está registrado: ",err);
       return false;
     }
   }

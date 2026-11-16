@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { API_URL } from '../config/Api';
+import { API_URL } from '../../config/Api';
 import { useAuth } from 'react-oidc-context';
 import './GestorCitas.css'
-import type { Cita } from '../utils/types';
+import type { Cita } from '../../utils/types';
 
 
 
@@ -70,9 +70,8 @@ export const GestorCitas: React.FC = ({}) => {
   <div className="citas-header">
     <div className="citas-header-info">
       <span className="citas-badge-id">Cita #{m.id_cita}</span>
-      <h3 className="titulo-citas">{m.motivo_cita}</h3>
+      <h3 className="titulo-citas">{m.titulo_motivo}</h3>
     </div>
-    <span className="especie-badge">{}</span>
   </div>
 
   {/* Cuerpo con todos los atributos del objeto cita */}

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from 'react-oidc-context';
-import { API_URL } from '../config/Api';
-import { camposPorRellenar, registroFallidoUsuario } from '../utils/MensajesError';
-import { guardarIdUsuario } from '../utils/usuarioStorage';
+import { API_URL } from '../../config/Api';
+import { camposPorRellenar, registroFallidoUsuario } from '../../utils/MensajesError';
+import { guardarIdUsuario } from '../../utils/usuarioStorage';
 import './RegistroUsuario.css';
 
 export const RegistroUsuario: React.FC = () => {

@@ -1,14 +1,17 @@
 import { useAuth } from 'react-oidc-context';
-import { API_URL } from '../config/Api';
-import { obtenerIdUsuarioGuardado, resolverIdUsuario } from '../utils/usuarioStorage';
+import { API_URL } from '../../config/Api';
+import { obtenerIdUsuarioGuardado, resolverIdUsuario } from '../../utils/usuarioStorage';
 import './Citas.css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { useAsyncError } from 'react-router-dom';
+import type { Motivo } from '../../utils/types';
 
 const SEMANAS = ["Esta Semana", "Próxima Semana", "En 3 Semanas", "En 4 Semanas"];
 const ESPECIES = ["Perro", "Gato", "Hamster"];
 //const DIAS = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes"];
 const DIAS_POR_SEMANA = 4; // Lunes a Jueves
+
 
 const obtenerDiasSemana = (offsetSemanas: number): Date[] => {
     const hoy = new Date();
@@ -41,12 +44,14 @@ export const AgendarCitas: React.FC = () => {
     const [nombreMascota, setNombreMascota] = useState("");
     const [especie, setEspecie] = useState("Perro");
     const [motivo, setMotivo] = useState("Atención General");
+    const [motivos, setMotivos]= useState<Motivo[]>();
     const [etapa, setEtapa] = useState<number>(0);
     const [semana, setSemana] = useState(0);
     const [dia, setDia] = useState<number | null>(null);
     const [hora, setHora] = useState("09:00");
     const [enviando, setEnviando] = useState(false);
     const [resultado, setResultado] = useState<ResultadoEnvio>(null);
+    const [precioCita, setPrecioCita]= useState(null);
 
     const email = (auth.user?.profile.email as string) ?? "";
     const diasSemana = obtenerDiasSemana(semana);
@@ -57,6 +62,28 @@ export const AgendarCitas: React.FC = () => {
         setDia(null);
         setResultado(null);
     };
+
+    const getMotivos= async ()=> {
+        try {
+            const token= auth.user?.access_token;
+            const response= await fetch(`${API_URL}/api/motivos/listar`, {
+                method : "GET",
+                headers : {
+                    "Content-Type": "application/json", 
+                    Authorization: `Bearer ${token}`,
+                }
+            })
+            const data= await response.json();
+            setMotivos(data);
+        } catch (err : any) {
+            console.log("Error al traer motivos: ", err);
+        }
+    }
+
+    useEffect(()=> {
+        getMotivos();
+    }, []);
+
 
     const agendar_cita = async () => {
         const token = auth.user?.access_token;
@@ -186,23 +213,16 @@ export const AgendarCitas: React.FC = () => {
                     </div>
                     <div className="list-cont">
                         <ul className="lista-motivos">
-                            {[
-                                "Atención General",
-                                "Vacunación",
-                                "Antiparasitario interno",
-                                "Pack completo de examenes",
-                                "Radiografias",
-                                "Aplicación de microchip",
-                            ].map((opcion) => (
-                                <li key={opcion}>
+                            {motivos != undefined && motivos.map((opcion) => (
+                                <li>
                                     <button
                                         type="button"
-                                        className={`btn btn-lista-motivos shadow ${motivo === opcion ? "btn-cita-activo" : ""}`}
-                                        onClick={() => setMotivo(opcion)}
+                                        className={`btn btn-lista-motivos shadow ${motivo === opcion.titulo_motivo ? "btn-cita-activo" : ""}`}
+                                        onClick={() => setMotivo(opcion.titulo_motivo)}
                                     >
-                                        <span className="motivo-nombre">{opcion}</span>
-                                        <span className="motivo-desc">Lorem ipsum dolor</span>
-                                        <span className="motivo-precio">$0</span>
+                                        <span className="motivo-nombre">{opcion.titulo_motivo}</span>
+                                        <span className="motivo-desc">{opcion.desc_motivo}</span>
+                                        <span className="motivo-precio">${opcion.precio_motivo}</span>
                                     </button>
                                 </li>
                             ))}
