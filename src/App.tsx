@@ -231,7 +231,7 @@ function App() {
       }
     };
 
-    verificarRegistro();
+    //verificarRegistro();
 
     return () => {
       cancelado = true;
@@ -264,7 +264,7 @@ function App() {
     )
   }
 
-  if (auth.isAuthenticated) {
+  //if (auth.isAuthenticated) {
     
     return (
       <>
@@ -320,7 +320,7 @@ function App() {
         </>
     )
 
-  }
+  //}
 
 }
 

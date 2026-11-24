@@ -7,13 +7,33 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 const SEMANAS = ["Esta Semana", "Próxima Semana", "En 3 Semanas", "En 4 Semanas"];
 const ESPECIES = ["Perro", "Gato", "Hamster"];
-const DIAS_POR_SEMANA = 5; // Lunes a Jueves
+const DIAS_POR_SEMANA = 5; // Lunes a Viernes
 
 const esDiaHabil= (dia : number)=> {
-    if (dia >= 0 && dia < 5) 
+    if (dia > 0 && dia < 5) 
         return true;
     return false;
 }
+
+const diaEsmayorQueHoy= (diaActual : number, index : number)=> {
+    if ((diaActual + index) > diaActual) return true;
+    return false;
+}
+
+const offsetLunes= (dia : number, offset : number)=> {
+    if (dia - offset == 1) return offset;
+    return offsetLunes(dia, offset + 1);
+
+}
+
+const encontrarLunes= (dia : Date)=> {
+    if (dia.getDay() > 1) {
+        return dia.getDate() - offsetLunes(dia.getDay(), 1);
+    }
+    if (dia.getDay() < 1) return dia.getDate() + 1;
+    return dia.getDate();
+}
+
 
 const obtenerDiasSemana = (offsetSemanas: number): Date[] => {
     console.log("Offset");
@@ -24,10 +44,13 @@ const obtenerDiasSemana = (offsetSemanas: number): Date[] => {
         //hoy.setHours(0, 0, 0, 0);
 
         //const diaActual = hoy.getDay();
+        console.log("Encontrar lunes: ");
+        const lunes= encontrarLunes(hoy);
+        //console.log(encontrarLunes(hoy));
 
         return Array.from({ length: DIAS_POR_SEMANA }, (_, i) => {
             const fecha = new Date(hoy);
-            fecha.setDate((hoy.getDate() + (offsetSemanas * 7)) + i);
+            //fecha.setDate(lunes + (offsetSemanas * 7)) + i);
             return fecha;
         });
     }
@@ -37,13 +60,17 @@ const obtenerDiasSemana = (offsetSemanas: number): Date[] => {
     const diaActual = hoy.getDay();
 
 
-    return Array.from({ length: DIAS_POR_SEMANA - diaActual}, (_, i) => {
+    return Array.from({ length: (DIAS_POR_SEMANA - diaActual) }, (_, i) => {
         const fecha = new Date(hoy);
-        if (fecha.getDate()!= diaActual + i && esDiaHabil(diaActual + i)) 
-            fecha.setDate(hoy.getDate() + diaActual + i);
+        console.log("Index: " + i);
+        console.log("Número del dia en el ciclo: " + (diaActual + i));
+        if (diaEsmayorQueHoy(diaActual, i) && esDiaHabil(diaActual + i)) 
+            console.log(hoy.getDate() + 1);
+            fecha.setDate((hoy.getDate() + 1) + i );
             return fecha;
     });
 };
+
 
 const formatearDiaBoton = (fecha: Date): string => {
     const texto = fecha.toLocaleDateString("es-CL", {
