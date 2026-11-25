@@ -4,26 +4,11 @@ import { obtenerIdUsuarioGuardado, resolverIdUsuario } from '../utils/usuarioSto
 import './Citas.css';
 import { useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { diaEsmayorQueHoy, encontrarLunes, esBisiesto, esDiaHabil } from '../utils/dates';
 
 const SEMANAS = ["Esta Semana", "Próxima Semana", "En 3 Semanas", "En 4 Semanas"];
 const ESPECIES = ["Perro", "Gato", "Hamster"];
-//const DIAS = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes"];
-const DIAS_POR_SEMANA = 4; // Lunes a Jueves
-
-const obtenerDiasSemana = (offsetSemanas: number): Date[] => {
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
-
-    // Próximo lunes (si hoy es lunes, parte la semana siguiente)
-    const diaActual = hoy.getDay();
-    const diasHastaLunes = ((8 - diaActual) % 7) || 7;
-
-    return Array.from({ length: DIAS_POR_SEMANA }, (_, i) => {
-        const fecha = new Date(hoy);
-        fecha.setDate(hoy.getDate() + diasHastaLunes + offsetSemanas * 7 + i);
-        return fecha;
-    });
-};
+const DIAS_POR_SEMANA = 5; // Lunes a Viernes
 
 const formatearDiaBoton = (fecha: Date): string => {
     const texto = fecha.toLocaleDateString("es-CL", {
@@ -41,17 +26,53 @@ export const AgendarCitas: React.FC = () => {
     const [nombreMascota, setNombreMascota] = useState("");
     const [especie, setEspecie] = useState("Perro");
     const [motivo, setMotivo] = useState("Atención General");
-    const [etapa, setEtapa] = useState<number>(0);
+    const [etapa, setEtapa] = useState<number>(1);
     const [semana, setSemana] = useState(0);
     const [dia, setDia] = useState<number | null>(null);
     const [hora, setHora] = useState("09:00");
     const [enviando, setEnviando] = useState(false);
     const [resultado, setResultado] = useState<ResultadoEnvio>(null);
     const [precio, setPrecio]= useState(0);
+    const [offsetSemanas, setOffsetSemanas]= useState(0);
 
+    const obtenerDiasSemana = (): Date[] => {
+        const hoy = new Date();
+        if (offsetSemanas > 0) {
+            const lunes= encontrarLunes(hoy);
+            
+            return Array.from({ length: DIAS_POR_SEMANA }, (_, i) => {
+                const fecha = new Date(hoy);
+                fecha.setDate((lunes + (offsetSemanas * 7)) + i);
+                return fecha;
+            });
+        }
+        hoy.setHours(0, 0, 0, 0);
+
+        const diaActual = hoy.getDay();
+
+
+        return Array.from({ length: (DIAS_POR_SEMANA - diaActual) }, (_, i) => {
+            const fecha = new Date(hoy);
+            if (diaEsmayorQueHoy(diaActual, i) && esDiaHabil(diaActual + i)) 
+                console.log("");
+                fecha.setDate((hoy.getDate() + 1) + i );
+                return fecha;
+        });
+    };
+
+    console.log("Prueba de sumar fecha");
+    const fecha= new Date();
+    fecha.setDate((fecha.getDate() + 16));
+    console.log(fecha);
     const email = (auth.user?.profile.email as string) ?? "";
-    const diasSemana = obtenerDiasSemana(semana);
+    const diasSemana = obtenerDiasSemana();
+    console.log("Dias Semana");
+    console.log(diasSemana);
+    console.log(dia);
     const fechaSeleccionada = dia !== null ? diasSemana[dia] : null;
+    const anio= 2028;
+    console.log("Is bisiesto:" + anio);
+    console.log(esBisiesto(anio));
 
     const seleccionarSemana = (offset: number) => {
         setSemana(offset);
@@ -226,13 +247,17 @@ export const AgendarCitas: React.FC = () => {
                 <>
                     <div className="citas-header">
                         <h2 className="titulo">Elige una hora para la atención</h2>
-                        <div className="btn-mascotas-cont">
+                        <div className="btn-semanas-cont">
                             {SEMANAS.map((opcion, index) => (
                                 <button
                                     key={opcion}
                                     type="button"
                                     className={`btn btn-fechas-semanas shadow ${semana === index ? "btn-cita-activo" : ""}`}
-                                    onClick={() => seleccionarSemana(index)}
+                                    onClick={() => {
+                                        seleccionarSemana(index)
+                                        setOffsetSemanas(index);
+                                        
+                                    }}
                                 >
                                     {opcion}
                                 </button>
