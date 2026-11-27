@@ -103,7 +103,8 @@
 }
 
 .card {
-  width: 20em;
+  width: 100%;
+  max-width: 20em;
   border-radius: 12px;
   background-color: #ffffff;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
@@ -199,24 +200,18 @@
 
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 3 columnas iguales por fila */
+  /* Columnas de hasta 20em que se ajustan solas y quedan centradas */
+  grid-template-columns: repeat(auto-fit, minmax(min(20em, 100%), 20em));
+  justify-content: center;
+  justify-items: center;
   gap: 20px; /* Espaciado entre las cards */
   width: 100%;
 }
 
+.cards-grid .loader {
+  grid-column: 1 / -1;
+}
+
 #root {
   border: 0px;
-}
-
-/* Responsivo para celulares y tablets */
-@media (max-width: 900px) {
-  .cards-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .cards-grid {
-    grid-template-columns: 1fr;
-  }
 }

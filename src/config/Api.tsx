@@ -1,1 +1,1 @@
-export const API_URL= "https://y5rs4hmkcj.execute-api.us-east-1.amazonaws.com";
+export const API_URL= import.meta.env.VITE_API_URL as string;;

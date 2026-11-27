@@ -26,7 +26,7 @@ export const AgendarCitas: React.FC = () => {
     const [nombreMascota, setNombreMascota] = useState("");
     const [especie, setEspecie] = useState("Perro");
     const [motivo, setMotivo] = useState("Atención General");
-    const [etapa, setEtapa] = useState<number>(1);
+    const [etapa, setEtapa] = useState<number>(0);
     const [semana, setSemana] = useState(0);
     const [dia, setDia] = useState<number | null>(null);
     const [hora, setHora] = useState("09:00");

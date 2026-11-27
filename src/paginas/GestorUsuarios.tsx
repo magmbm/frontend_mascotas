@@ -10,10 +10,12 @@ import type { Usuario } from '../utils/types';
 export const GestorUsuarios: React.FC = ({}) => {
     const [usuarios, setUsuarios]= useState<Usuario[]>([]);
     const [eliminar, setEliminar]= useState(false);
+    const [cargando, setCargando]= useState(true);
     const auth= useAuth();
     const roles = (auth.user?.profile["cognito:groups"] as string[]) || [];
     const navigate= useNavigate();
     const listarUsuarios= async ()=> {
+        setCargando(true);
         try {
             const token= auth.user?.access_token;
             const response= await fetch(`${API_URL}/api/usuarios/listar`, {
@@ -30,7 +32,7 @@ export const GestorUsuarios: React.FC = ({}) => {
             alert("Error al traer los datos")
             console.log(error);
         }
-
+        setCargando(false);
     }
 
     useEffect(()=> {
@@ -75,7 +77,13 @@ export const GestorUsuarios: React.FC = ({}) => {
                 </tr>
                 </thead>
                 <tbody>
-                {usuarios.length > 0 ? (
+                {cargando ? (
+                    <tr>
+                        <td colSpan={7}>
+                            <div className="loader" role="status" aria-label="Cargando usuarios" />
+                        </td>
+                    </tr>
+                ) : usuarios.length > 0 ? (
                     usuarios.map((m) => (
                     <tr key={m.id_usuario}>
                         <td>{m.id_usuario}</td>

@@ -8,12 +8,14 @@ import type { Cita } from '../utils/types';
 
 export const GestorCitas: React.FC = ({}) => {
     const [citas, setCitas]= useState<Cita[]>([]);
+    const [cargando, setCargando]= useState(true);
     let eliminar;
     const auth= useAuth();
     //const roles = (auth.user?.profile["cognito:groups"] as string[]) || [];
     //const navigate= useNavigate();
 
     const listarCitas= async ()=> {
+        setCargando(true);
         try {
             const token= auth.user?.access_token;
             const response= await fetch(`${API_URL}/api/citas/listar`, {
@@ -30,7 +32,7 @@ export const GestorCitas: React.FC = ({}) => {
             alert("Error al traer los datos")
             console.log(error);
         }
-
+        setCargando(false);
     }
 
     useEffect(()=> {
@@ -63,7 +65,9 @@ export const GestorCitas: React.FC = ({}) => {
     <div className="">
         <h2 className='titulo'>Próximas citas</h2> 
         <div className='citas-contenedor'>
-                {citas.length > 0 ? (
+                {cargando ? (
+                    <div className="loader" role="status" aria-label="Cargando citas" />
+                ) : citas.length > 0 ? (
                     citas.map((m) => (
                         <div className="citas-card">
   {/* Cabecera con motivo, ID de cita y badge de especie */}
@@ -110,7 +114,7 @@ export const GestorCitas: React.FC = ({}) => {
                 ) : (
                     <tr>
                     <td colSpan={5} style={{ textAlign: 'center' }}>
-                        No hay usuarios registrados.
+                        No tienes citas agendadas
                     </td>
                     </tr>
                 )}

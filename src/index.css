@@ -108,3 +108,26 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* Indicador de carga compartido por las vistas de mascotas, citas y usuarios */
+.loader {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 1.5rem auto;
+  border: 4px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: loader-girar 0.8s linear infinite;
+}
+
+@keyframes loader-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation-duration: 1.6s;
+  }
+}

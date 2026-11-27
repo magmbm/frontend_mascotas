@@ -62,11 +62,12 @@ export const MascotaCard = ({
 export const TarjetaMascota=  ({
 }) => {
   const navigate= useNavigate();
-  const [cargando, setCargando]= useState(false);
+  const [cargando, setCargando]= useState(true);
   const [mascotas, setMascotas]= useState<Mascota[]>([]);
   const auth= useAuth();
 
   const getMascota= async ()=> {
+    setCargando(true);
     try {
       const token= auth.user?.access_token;
       const response= await fetch(`${API_URL}/api/mascotas/listar`, {
@@ -92,21 +93,25 @@ export const TarjetaMascota=  ({
 
   useEffect(()=> {
     getMascota()
-  }, [cargando])
+  }, [])
 
   return (
     <div className="cards-grid">
-      {mascotas.map((m) => (
-        <MascotaCard
-          key={m.id_mascota}
-          nombre={m.nombre_mascota}
-          especie={m.especie}
-          edad={m.edad_mascota}
-          vacunado={m.vacunado}
-          imagen={perro_bienvenida}
-          onVerDetalles={() => navigate('/carnet', { state: { id: m.id_mascota } })}
-        />
-      ))}
+      {cargando ? (
+        <div className="loader" role="status" aria-label="Cargando mascotas" />
+      ) : (
+        mascotas.map((m) => (
+          <MascotaCard
+            key={m.id_mascota}
+            nombre={m.nombre_mascota}
+            especie={m.especie}
+            edad={m.edad_mascota}
+            vacunado={m.vacunado}
+            imagen={perro_bienvenida}
+            onVerDetalles={() => navigate('/carnet', { state: { id: m.id_mascota } })}
+          />
+        ))
+      )}
     </div>
   )
 
@@ -142,6 +147,8 @@ function App() {
 
   const registrarUsuario = async (email : string) => {
     try {
+      console.log("Email de usuario");
+      console.log(email);
       if (email== "" || email== undefined) return false;
       const response= await fetch(`${API_URL}/api/usuarios/registrado`, {
         method : "GET",
@@ -151,6 +158,8 @@ function App() {
             "email_usuario" : email
         }
       })
+      console.log("Response");
+      console.log(response);
       if (!response.ok) {
         setUsuarioRegistrado(false);
         return false;
@@ -231,12 +240,11 @@ function App() {
       }
     };
 
-    //verificarRegistro();
+    verificarRegistro();
 
     return () => {
       cancelado = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.isAuthenticated, auth.user?.profile.email]);
 
   if (auth.isLoading) {
@@ -247,11 +255,9 @@ function App() {
     )
   }
 
-  /*
   if (!auth.isAuthenticated) {
     auth.signinRedirect();
   }
-  */
     const tieneAlgunRol = (rolesRequeridos: string[]) => {
       return rolesRequeridos.some((rol) => roles.includes(rol));
     };
@@ -264,7 +270,7 @@ function App() {
     )
   }
 
-  //if (auth.isAuthenticated) {
+  if (auth.isAuthenticated) {
     
     return (
       <>
@@ -320,7 +326,7 @@ function App() {
         </>
     )
 
-  //}
+  }
 
 }
 

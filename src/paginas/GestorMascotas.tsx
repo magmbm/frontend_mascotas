@@ -10,10 +10,12 @@ import type { Mascota } from '../utils/types';
 export const GestorMascotas: React.FC = ({}) => {
     const [mascotas, setMascotas]= useState<Mascota[]>([]);
     const [eliminar, setEliminar]= useState(false);
+    const [cargando, setCargando]= useState(true);
     const auth= useAuth();
     const roles = (auth.user?.profile["cognito:groups"] as string[]) || [];
     const navigate= useNavigate();
     const listarMascotas= async ()=> {
+        setCargando(true);
         try {
             const token= auth.user?.access_token;
             const response= await fetch(`${API_URL}/api/mascotas/listar`, {
@@ -30,7 +32,7 @@ export const GestorMascotas: React.FC = ({}) => {
             alert("Error al traer los datos")
             console.log(error);
         }
-
+        setCargando(false);
     }
 
     useEffect(()=> {
@@ -75,7 +77,13 @@ export const GestorMascotas: React.FC = ({}) => {
                 </tr>
                 </thead>
                 <tbody>
-                {mascotas.length > 0 ? (
+                {cargando ? (
+                    <tr>
+                        <td colSpan={7}>
+                            <div className="loader" role="status" aria-label="Cargando mascotas" />
+                        </td>
+                    </tr>
+                ) : mascotas.length > 0 ? (
                     mascotas.map((m) => (
                     <tr key={m.id_mascota}>
                         <td>{m.id_mascota}</td>
