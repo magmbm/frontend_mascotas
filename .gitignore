@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 .oxlintrc.json
 .vercel
+.env
+prompts.txt
