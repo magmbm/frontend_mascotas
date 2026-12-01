@@ -1,10 +1,11 @@
 import { useAuth } from 'react-oidc-context';
-import { API_URL } from '../config/Api';
-import { obtenerIdUsuarioGuardado, resolverIdUsuario } from '../utils/usuarioStorage';
+import { API_URL } from '../../config/Api';
+import { obtenerIdUsuarioGuardado, resolverIdUsuario } from '../../utils/usuarioStorage';
 import './Citas.css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { diaEsmayorQueHoy, encontrarLunes, esBisiesto, esDiaHabil } from '../utils/dates';
+import type { Motivo } from '../../utils/types';
 
 const SEMANAS = ["Esta Semana", "Próxima Semana", "En 3 Semanas", "En 4 Semanas"];
 const ESPECIES = ["Perro", "Gato", "Hamster"];
@@ -25,13 +26,15 @@ export const AgendarCitas: React.FC = () => {
     const auth = useAuth();
     const [nombreMascota, setNombreMascota] = useState("");
     const [especie, setEspecie] = useState("Perro");
-    const [motivo, setMotivo] = useState("Atención General");
+    const [motivo, setMotivo] = useState<number>(0);
+    const [motivos, setMotivos]= useState<Motivo[]>();
     const [etapa, setEtapa] = useState<number>(0);
     const [semana, setSemana] = useState(0);
     const [dia, setDia] = useState<number | null>(null);
     const [hora, setHora] = useState("09:00");
     const [enviando, setEnviando] = useState(false);
     const [resultado, setResultado] = useState<ResultadoEnvio>(null);
+    const [precioCita, setPrecioCita]= useState(0);
     const [precio, setPrecio]= useState(0);
     const [offsetSemanas, setOffsetSemanas]= useState(0);
 
@@ -80,6 +83,53 @@ export const AgendarCitas: React.FC = () => {
         setResultado(null);
     };
 
+    const getMotivos= async ()=> {
+        try {
+            const token= auth.user?.access_token;
+            const response= await fetch(`${API_URL}/api/motivos/listar`, {
+                method : "GET",
+                headers : {
+                    "Content-Type": "application/json", 
+                    Authorization: `Bearer ${token}`,
+                }
+            })
+            const data= await response.json();
+            console.log("Todos los motivos: ");
+            console.log(data);
+            setMotivos(data);
+        } catch (err : any) {
+            console.log("Error al traer motivos: ", err);
+        }
+    }
+
+    useEffect(()=> {
+        getMotivos();
+    }, []);
+
+    const registrarPago= async ()=> {
+        const token = auth.user?.access_token;
+        const monto= motivos[motivo].precio_motivo.toString();
+
+        try {
+            const response= await fetch(`${API_URL}/api/pagos/registrar?monto=${monto}`, {
+                method : "POST",
+                headers : {
+                    "monto" : monto,
+                    Authorization: `Bearer ${token}`,
+                }
+            })
+            //console.log(monto);
+            //console.log("Response");
+            //console.log(response);
+            if (response.ok) return true;
+            return false;
+        } catch (err : any) {
+            console.error("Error al registrar el pago:", err);
+            return false;
+        }
+    }
+
+
     const agendar_cita = async () => {
         const token = auth.user?.access_token;
 
@@ -124,17 +174,17 @@ export const AgendarCitas: React.FC = () => {
             const diaMes = String(fechaSeleccionada.getDate()).padStart(2, "0");
 
             // Mismas columnas que valida la Lambda CRUDCita (COLUMNAS_CITA).
+            console.log(motivo);
+            console.log(typeof motivo);
             const cita = {
                 fecha_hora_cita: `${anio}-${mes}-${diaMes}T${hora}:00`,
-                motivo_cita: motivo,
                 nombre_mascota: nombreMascota.trim(),
                 especie_mascota: especie,
                 fk_owner: idUsuario,
                 fk_vet: 1, // pendiente: se definirá en la BD
+                fk_motivo : 2
             };
 
-            // El backend recibe Map<String, String>: el JSON de la cita va serializado
-            // dentro de "mensaje" y la Lambda lo desenvuelve y valida.
             console.log(cita);
             const response = await fetch(`${API_URL}/api/citas/registrar`, {
                 method: "POST",
@@ -157,12 +207,16 @@ export const AgendarCitas: React.FC = () => {
             const messageId = (await response.text()).trim();
             console.log("Cita enviada, messageId:", messageId);
 
-            setResultado({
-                tipo: "ok",
-                texto: messageId
-                    ? `Cita solicitada correctamente. ID del mensaje: ${messageId}`
-                    : "Cita solicitada correctamente.",
-            });
+            const pago= await registrarPago();
+
+            if (pago) {
+                setResultado({
+                    tipo: "ok",
+                    texto: messageId
+                        ? `Cita solicitada correctamente. ID del mensaje: ${messageId}`
+                        : "Cita solicitada correctamente.",
+                });
+            }
         } catch (err: any) {
             console.error("Error al agendar la cita:", err);
             setResultado({
@@ -176,7 +230,7 @@ export const AgendarCitas: React.FC = () => {
 
     return (
         <div className="citas-cont">
-            {etapa === 0 ? (
+            {etapa === 0 && (
                 <>
                     <div className="citas-header">
                         <h2 className="titulo">Cuéntanos de tu mascota</h2>
@@ -208,21 +262,18 @@ export const AgendarCitas: React.FC = () => {
                     </div>
                     <div className="list-cont">
                         <ul className="lista-motivos">
-                            {[
-                                "Atención General",
-                                "Vacunación",
-                                "Antiparasitario interno",
-                                "Pack completo de examenes",
-                                "Radiografias",
-                                "Aplicación de microchip",
-                            ].map((opcion) => (
-                                <li key={opcion}>
+                            {motivos != undefined && motivos.map((opcion) => (
+                                <li>
                                     <button
                                         type="button"
-                                        className={`btn btn-lista-motivos shadow ${motivo === opcion ? "btn-cita-activo" : ""}`}
-                                        onClick={() => setMotivo(opcion)}
+                                        className={`btn btn-lista-motivos shadow ${motivo === opcion.id_motivo ? "btn-cita-activo" : ""}`}
+                                        onClick={() => {
+                                            setMotivo(opcion.id_motivo)
+                                        }}
                                     >
-                                        {opcion}
+                                        <span className="motivo-nombre">{opcion.titulo_motivo}</span>
+                                        <span className="motivo-desc">{opcion.desc_motivo}</span>
+                                        <span className="motivo-precio">${opcion.precio_motivo}</span>
                                     </button>
                                 </li>
                             ))}
@@ -243,7 +294,7 @@ export const AgendarCitas: React.FC = () => {
                         </button>
                     </div>
                 </>
-            ) : (
+            )} {etapa=== 1 && (
                 <>
                     <div className="citas-header">
                         <h2 className="titulo">Elige una hora para la atención</h2>
@@ -311,6 +362,63 @@ export const AgendarCitas: React.FC = () => {
                             onClick={() => {
                                 setResultado(null);
                                 setEtapa(0);
+                            }}
+                        >
+                            Volver
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-cita btn-cita-primario"
+                            disabled={!nombreMascota.trim()}
+                            onClick={() => {
+                                setResultado(null);
+                                setEtapa(2);
+                            }}
+                        >
+                            Continuar
+                        </button>
+                    </div>
+                </>
+            )} {etapa=== 2 && (
+                <>
+                <div className="citas-header">
+                        <h2 className="titulo">Resumen de tu cita</h2>
+                </div>
+
+                <ul className='resumen-cont'>
+                    <li>
+                        <p>Motivo: {motivos[motivo].titulo_motivo}</p>
+                    </li>
+                    <li>
+                        <p>Fecha: { new Date().toLocaleString()}</p>
+                    </li>
+                    <li>
+                        <p>Precio: ${precioCita}</p>
+                    </li>
+                </ul>
+
+                <ul className='resumen-cont'>
+                    <li>
+                        <p>Nombre Mascota: { nombreMascota }</p>
+                    </li>
+                    <li>
+                        <p>Especie: { especie }</p>
+                    </li>
+                </ul>
+                    {resultado && (
+                        <p className={`cita-resultado ${resultado.tipo === "ok" ? "cita-resultado-ok" : "cita-resultado-error"}`}>
+                            {resultado.texto}
+                        </p>
+                    )}
+
+                    <div className="cita-acciones">
+                        <button
+                            type="button"
+                            className="btn btn-cita"
+                            disabled={enviando}
+                            onClick={() => {
+                                setResultado(null);
+                                setEtapa(1);
                             }}
                         >
                             Volver

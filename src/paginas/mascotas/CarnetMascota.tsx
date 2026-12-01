@@ -1,11 +1,11 @@
 import { useAuth } from "react-oidc-context";
 import "./CarnetMascota.css";
 import { useLocation } from 'react-router-dom';
-import { API_URL } from "../config/Api";
+import { API_URL } from "../../config/Api";
+import type { Mascota } from "../../utils/types";
 import { useEffect, useState } from "react";
 
-import perro_bienvenida  from '../assets/perro.png'
-import type { Mascota } from "../utils/types";
+import perro  from '../../assets/perro.png'
 
 
 
@@ -70,7 +70,7 @@ export const CarnetMascota: any = ({
       {/* Columna Izquierda: Perfil */}
       <div className="carnet-sidebar">
         <div className="avatar-wrapper">
-          <img src={perro_bienvenida} alt={""} className="pet-avatar" />
+          <img src={perro} alt={""} className="pet-avatar" />
         </div>
         
         <h2 className="pet-name">{mascota.nombre_mascota}</h2>

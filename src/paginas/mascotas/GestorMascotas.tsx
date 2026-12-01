@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { API_URL } from '../config/Api';
+import { API_URL } from '../../config/Api';
 import { useAuth } from 'react-oidc-context';
 import './GestorMascotas.css'
 import { useNavigate } from 'react-router-dom';
-import type { Mascota } from '../utils/types';
+import type { Mascota } from '../../utils/types';
 
 
 

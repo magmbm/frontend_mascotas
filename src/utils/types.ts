@@ -21,9 +21,19 @@ export interface Usuario {
 export interface Cita {
     id_cita : number;
     fecha_hora_cita : Date;
-    motivo_cita : string;
     fk_owner : number;
     fk_vet : number;
     nombre_mascota : string;
     especie_mascota : string;
+    fk_motivo : number;
+    titulo_motivo : string,
+    desc_motivo : string,
+    precio_motivo : number
+}
+
+export interface Motivo {
+    id_motivo : number,
+    titulo_motivo : string,
+    desc_motivo : string,
+    precio_motivo : number
 }
