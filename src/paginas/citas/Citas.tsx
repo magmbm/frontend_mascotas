@@ -4,7 +4,7 @@ import { obtenerIdUsuarioGuardado, resolverIdUsuario } from '../../utils/usuario
 import './Citas.css';
 import { useEffect, useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { diaEsmayorQueHoy, encontrarLunes, esBisiesto, esDiaHabil } from '../utils/dates';
+import { diaEsmayorQueHoy, encontrarLunes, esBisiesto, esDiaHabil } from '../../utils/dates';
 import type { Motivo } from '../../utils/types';
 
 const SEMANAS = ["Esta Semana", "Próxima Semana", "En 3 Semanas", "En 4 Semanas"];
