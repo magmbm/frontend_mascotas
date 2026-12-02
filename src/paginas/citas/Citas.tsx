@@ -11,6 +11,11 @@ const SEMANAS = ["Esta Semana", "Próxima Semana", "En 3 Semanas", "En 4 Semanas
 const ESPECIES = ["Perro", "Gato", "Hamster"];
 const DIAS_POR_SEMANA = 5; // Lunes a Viernes
 
+const MESES = [
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+
 const formatearDiaBoton = (fecha: Date): string => {
     const texto = fecha.toLocaleDateString("es-CL", {
         weekday: "long",
@@ -18,6 +23,17 @@ const formatearDiaBoton = (fecha: Date): string => {
         month: "short",
     });
     return texto.charAt(0).toUpperCase() + texto.slice(1);
+};
+
+const formatearFechaResumen = (fecha: Date): string => {
+    const dia = fecha.getDate();
+    const mes = MESES[fecha.getMonth()];
+    const anio = fecha.getFullYear();
+    const hora = fecha.toLocaleTimeString("es-CL", {
+        hour: "2-digit",
+        minute: "2-digit",
+    });
+    return `${dia} de ${mes} del ${anio}, ${hora}`;
 };
 
 type ResultadoEnvio = { tipo: "ok" | "error"; texto: string } | null;
@@ -108,7 +124,7 @@ export const AgendarCitas: React.FC = () => {
 
     const registrarPago= async ()=> {
         const token = auth.user?.access_token;
-        const monto= motivos[motivo].precio_motivo.toString();
+        const monto= motivos[motivo-1].precio_motivo.toString();
 
         try {
             const response= await fetch(`${API_URL}/api/pagos/registrar?monto=${monto}`, {
@@ -125,6 +141,31 @@ export const AgendarCitas: React.FC = () => {
             return false;
         } catch (err : any) {
             console.error("Error al registrar el pago:", err);
+            return false;
+        }
+    }
+
+    const registrarLogs= async ()=> {
+        const token = auth.user?.access_token;
+
+        try {
+            const response= await fetch(`${API_URL}/api/pagos/logs/registrar`, {
+                method : "POST",
+                headers : {
+                    Authorization: `Bearer ${token}`,
+                },
+                body : JSON.stringify({
+                    log : "Cita agendada"
+                })
+            })
+            if (response.status === 201 || response.ok) {
+                console.log("¡Logs registrado con éxito!");
+                return true;
+            } else {
+              console.log(response.status);
+              return false;
+            }
+        } catch (err : any) {
             return false;
         }
     }
@@ -182,7 +223,7 @@ export const AgendarCitas: React.FC = () => {
                 especie_mascota: especie,
                 fk_owner: idUsuario,
                 fk_vet: 1, // pendiente: se definirá en la BD
-                fk_motivo : 2
+                fk_motivo : motivo
             };
 
             console.log(cita);
@@ -208,7 +249,8 @@ export const AgendarCitas: React.FC = () => {
             console.log("Cita enviada, messageId:", messageId);
 
             const pago= await registrarPago();
-
+            const logs= await registrarLogs();
+            console.log("Logs: " + logs);
             if (pago) {
                 setResultado({
                     tipo: "ok",
@@ -267,7 +309,7 @@ export const AgendarCitas: React.FC = () => {
                                     <button
                                         type="button"
                                         className={`btn btn-lista-motivos shadow ${motivo === opcion.id_motivo ? "btn-cita-activo" : ""}`}
-                                        onClick={() => {
+                                        onClick={()  =>  {
                                             setMotivo(opcion.id_motivo)
                                         }}
                                     >
@@ -384,25 +426,26 @@ export const AgendarCitas: React.FC = () => {
                 <div className="citas-header">
                         <h2 className="titulo">Resumen de tu cita</h2>
                 </div>
-
+                <p className='titulos-resumen-cita'>Información general</p>
                 <ul className='resumen-cont'>
                     <li>
-                        <p>Motivo: {motivos[motivo].titulo_motivo}</p>
+                        <p><span className="resumen-etiqueta">Motivo:</span> <span className="resumen-valor">{motivos[motivo-1].titulo_motivo}</span></p>
                     </li>
                     <li>
-                        <p>Fecha: { new Date().toLocaleString()}</p>
+                        <p><span className="resumen-etiqueta">Fecha:</span> <span className="resumen-valor">{formatearFechaResumen(new Date())}</span></p>
                     </li>
                     <li>
-                        <p>Precio: ${precioCita}</p>
+                        <p><span className="resumen-etiqueta">Precio:</span> <span className="resumen-valor">${motivos[motivo-1].precio_motivo}</span></p>
                     </li>
                 </ul>
 
+                <p className='titulos-resumen-cita'>Información de la mascota</p>
                 <ul className='resumen-cont'>
                     <li>
-                        <p>Nombre Mascota: { nombreMascota }</p>
+                        <p><span className="resumen-etiqueta">Nombre Mascota:</span> <span className="resumen-valor">{nombreMascota}</span></p>
                     </li>
                     <li>
-                        <p>Especie: { especie }</p>
+                        <p><span className="resumen-etiqueta">Especie:</span> <span className="resumen-valor">{especie}</span></p>
                     </li>
                 </ul>
                     {resultado && (

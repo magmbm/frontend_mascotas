@@ -409,6 +409,40 @@
 
 } 
 
+.titulos-resumen-cita {
+    font-weight: 800;
+    font-size: 1.3em;
+    text-align: left;
+}
+
 .resumen-cont {
-    background-color: #FFFF;
+    background-color: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1em 1.2em;
+    margin-bottom: 1em;
+    list-style: none;
+    text-align: left;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.resumen-cont li {
+    font-size: 1.1em;
+    line-height: 1.5;
+}
+
+.resumen-cont li + li {
+    margin-top: 0.35em;
+}
+
+.resumen-cont p {
+    margin: 0;
+}
+
+.resumen-etiqueta {
+    font-weight: 700;
+}
+
+.resumen-valor {
+    font-weight: 400;
 }
